@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Storage Sites{% endblock %}
+
+{% block content %}
+<h2>Storage Sites</h2>
+
+<div class="d-flex justify-content-between">
+    <div>
+        <a class="btn btn-secondary m-2" href="{% url 'index' %}">Back to Menu</a>
+    </div>
+    <div>
+      <a href="{% url 'add_storage_site' %}" class="btn btn-success">Add Storage Site</a>
+    </div>
+</div>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Address</th>
+            <th>Postcode</th>
+            <th>Max Capacity</th>
+            <th>Repair Station</th>
+            <th>In Use</th>
+            <th>Out of Use</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for site in sites %}
+        <tr>
+            <td>{{ site.name }}</td>
+            <td>{{ site.address }}</td>
+            <td>{{ site.postcode }}</td>
+            <td>{{ site.max_vehicle_capacity }}</td>
+            <td>{{ site.has_repair_station|yesno:"Yes,No" }}</td>
+            <td>{{ site.in_use_date }}</td>
+            <td>{{ site.out_use_date }}</td>
+            <td>
+                {% if perms.vehicles.change_storagesite %}
+                    <a href="{% url 'edit_storage_site' site.pk %}" class="btn btn-sm btn-primary">Edit</a>
+                {% endif %}
+                {% if perms.vehicles.delete_storagesite %}
+                    <button class="btn btn-danger btn-sm"
+                            data-bs-toggle="modal"
+                            data-bs-target="#deleteStorageModal"
+                            data-site-id="{{ site.id }}"
+                            data-site-name="{{ site.name }}">
+                        Delete
+                    </button>
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8">No storage sites available.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+
+
+<div class="modal fade" id="deleteStorageModal" tabindex="-1" aria-labelledby="deleteStorageModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" id="deleteStorageForm" action="">
+                {% csrf_token %}
+                <div class="modal-header">
+                    <h5 class="modal-title" id="deleteStorageModalLabel">Confirm Deletion</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    Are you sure you want to delete <strong id="storageSiteName"></strong>?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const deleteModal = document.getElementById('deleteStorageModal');
+        deleteModal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            const siteId = button.getAttribute('data-site-id');
+            const siteName = button.getAttribute('data-site-name');
+
+            const form = document.getElementById('deleteStorageForm');
+            form.action = `/vehicles/storage-sites/delete/${siteId}/`;
+
+            const nameSpan = document.getElementById('storageSiteName');
+            nameSpan.textContent = siteName;
+        });
+    });
+</script>
+
+
+
+{% endblock %}

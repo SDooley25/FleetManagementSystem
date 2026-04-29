@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}FleetManagementSystem{% endblock %}
+
+{% block content %}
+<h1>Menu</h1>
+
+<div class="d-flex">
+    <div><a class="btn btn-primary m-2" href="{% url 'storage_site_list' %}">Site List</a></div>
+    <div><a class="btn btn-primary m-2" href="{% url 'vehicle_list' %}">Vehicle List</a></div>
+    {% if request.user.is_superuser %}
+      <div>
+        <a href="{% url 'admin:index' %}" class="btn btn-primary m-2">
+          User Management
+        </a>
+      </div>
+    {% endif %}
+
+</div>
+{% endblock %}

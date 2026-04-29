@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}SiteMap{% endblock %}
+<!--Sitemap to make the site wcag 2.1 AA compliant.-->
+{% block content %}
+<h1>Sitemap</h1>
+
+<div class="d-flex">
+    <div class=""><a class="btn btn-primary m-2" href="{% url 'index' %}">Menu</a></div>
+    <div class=""><a class="btn btn-primary m-2" href="{% url 'login' %}">Login</a></div>
+    <div class=""><a class="btn btn-primary m-2" href="{% url 'storage_site_list' %}">Site List</a></div>
+    <div class=""><a class="btn btn-primary m-2" href="{% url 'vehicle_list' %}">Vehicle List</a></div>
+    {% if request.user.is_superuser %}
+      <div>
+        <a href="{% url 'admin:index' %}" class="btn btn-primary m-2">
+          User Management
+        </a>
+      </div>
+    {% endif %}
+</div>
+{% endblock %}

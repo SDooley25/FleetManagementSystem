@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}
+  {% if site %}Edit{% else %}Add{% endif %} Storage Site
+{% endblock %}
+
+{% block content %}
+  <h2>{% if site %}Edit{% else %}Add{% endif %} Storage Site</h2>
+
+  <form method="post">
+    {% csrf_token %}
+
+    {% if form.errors %}
+      <div class="error-summary ">
+        <ul class="text-danger">
+          {% for field in form %}
+            {% for error in field.errors %}
+              <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+            {% endfor %}
+          {% endfor %}
+          {% for error in form.non_field_errors %}
+            <li>{{ error }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
+
+    {% for field in form %}
+      {% if field.widget_type == "checkbox" %}
+        <div class="form-check mb-3">
+          <label for="{{ field.id_for_label }}" class="form-check-label">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}
+            <div class="text-danger">{{ field.errors }}</div>
+          {% endif %}
+        </div>
+      {% else %}
+        <div class="mb-3">
+          <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}
+            <div class="text-danger">{{ field.errors }}</div>
+          {% endif %}
+        </div>
+      {% endif %}
+    {% endfor %}
+
+
+    <div class="d-flex mb-2">
+        <button type="submit" class="btn btn-primary">
+          {% if site %}Save Changes{% else %}Add Site{% endif %}
+        </button>
+        <a class="btn btn-secondary mx-2" href="{% url 'storage_site_list' %}">Back to site list</a>
+    </div>
+  </form>
+
+{% endblock %}
